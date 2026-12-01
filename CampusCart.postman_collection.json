@@ -1,0 +1,308 @@
+{
+  "info": {
+    "name": "CampusCart API (42 Endpoints)",
+    "description": "Complete Postman collection for CampusCart NestJS + Prisma + MySQL 8 REST API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api", "type": "string" },
+    { "key": "token", "value": "", "type": "string" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "POST Register Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.access_token) { pm.collectionVariables.set('token', json.data.access_token); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Jason Clark\",\n  \"last_name\": \"Anderson\",\n  \"email\": \"jason.anderson@example.com\",\n  \"password\": \"Customer@123456\",\n  \"privacy_consent\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "POST Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.access_token) { pm.collectionVariables.set('token', json.data.access_token); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"jason.anderson@example.com\",\n  \"password\": \"Customer@123456\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET Auth Me",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        { "name": "GET My Profile", "request": { "method": "GET", "url": "{{baseUrl}}/users/me" } },
+        {
+          "name": "PATCH Update My Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/users/me",
+            "body": { "mode": "raw", "raw": "{\n  \"first_name\": \"Jason\"\n}" }
+          }
+        },
+        {
+          "name": "PATCH Change My Password",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/users/me/password",
+            "body": { "mode": "raw", "raw": "{\n  \"current_password\": \"Customer@123456\",\n  \"new_password\": \"NewPass@123456\"\n}" }
+          }
+        },
+        { "name": "GET List Users (Admin)", "request": { "method": "GET", "url": "{{baseUrl}}/users?page=1&limit=20" } },
+        { "name": "GET User By ID (Admin)", "request": { "method": "GET", "url": "{{baseUrl}}/users/1" } },
+        {
+          "name": "PATCH Update User Status (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/users/2/status",
+            "body": { "mode": "raw", "raw": "{\n  \"account_status\": \"suspended\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Addresses",
+      "item": [
+        { "name": "GET My Addresses", "request": { "method": "GET", "url": "{{baseUrl}}/addresses" } },
+        {
+          "name": "POST Add Address",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/addresses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"address_label\": \"Campus Dorm\",\n  \"recipient_name\": \"Jason Clark Anderson\",\n  \"phone_number\": \"+639171234567\",\n  \"address_line\": \"Room 204, Residence Hall\",\n  \"barangay\": \"Ampayon\",\n  \"city\": \"Butuan City\",\n  \"province\": \"Agusan del Norte\",\n  \"postal_code\": \"8600\",\n  \"is_default\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH Update Address",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/addresses/1",
+            "body": { "mode": "raw", "raw": "{\n  \"is_default\": true\n}" }
+          }
+        },
+        { "name": "DELETE Address", "request": { "method": "DELETE", "url": "{{baseUrl}}/addresses/1" } }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        { "name": "GET Active Categories", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/categories" } },
+        { "name": "GET Category By ID", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/categories/1" } },
+        {
+          "name": "POST Create Category (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/categories",
+            "body": { "mode": "raw", "raw": "{\n  \"category_name\": \"Lab Gear\",\n  \"description\": \"Laboratory coats and safety goggles\"\n}" }
+          }
+        },
+        {
+          "name": "PATCH Update Category (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/categories/1",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"active\"\n}" }
+          }
+        },
+        { "name": "DELETE Category (Admin)", "request": { "method": "DELETE", "url": "{{baseUrl}}/categories/1" } }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        { "name": "GET Browse Products", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/products?page=1&limit=20" } },
+        { "name": "GET Product By ID", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/products/1" } },
+        {
+          "name": "POST Create Product (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_id\": 1,\n  \"sku\": \"CC-SUP-003\",\n  \"product_name\": \"Scientific Calculator\",\n  \"description\": \"Engineering scientific calculator\",\n  \"price\": 1250.00,\n  \"stock_quantity\": 25\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH Update Product (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/products/1",
+            "body": { "mode": "raw", "raw": "{\n  \"price\": 89.00\n}" }
+          }
+        },
+        { "name": "DELETE Soft Delete Product (Admin)", "request": { "method": "DELETE", "url": "{{baseUrl}}/products/1" } },
+        {
+          "name": "POST Add Product Image (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/products/1/images",
+            "body": { "mode": "raw", "raw": "{\n  \"image_url\": \"https://cdn.campuscart.example.com/products/notebook.jpg\",\n  \"is_primary\": true\n}" }
+          }
+        },
+        { "name": "DELETE Product Image (Admin)", "request": { "method": "DELETE", "url": "{{baseUrl}}/products/1/images/1" } }
+      ]
+    },
+    {
+      "name": "Cart",
+      "item": [
+        { "name": "GET My Cart", "request": { "method": "GET", "url": "{{baseUrl}}/cart" } },
+        {
+          "name": "POST Add Cart Item",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/cart/items",
+            "body": { "mode": "raw", "raw": "{\n  \"product_id\": 1,\n  \"quantity\": 2\n}" }
+          }
+        },
+        {
+          "name": "PATCH Update Cart Item Quantity",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/cart/items/1",
+            "body": { "mode": "raw", "raw": "{\n  \"quantity\": 3\n}" }
+          }
+        },
+        { "name": "DELETE Remove Cart Item", "request": { "method": "DELETE", "url": "{{baseUrl}}/cart/items/1" } },
+        { "name": "DELETE Clear Cart", "request": { "method": "DELETE", "url": "{{baseUrl}}/cart" } }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "POST Checkout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/orders",
+            "body": { "mode": "raw", "raw": "{\n  \"address_id\": 1\n}" }
+          }
+        },
+        { "name": "GET Orders", "request": { "method": "GET", "url": "{{baseUrl}}/orders" } },
+        { "name": "GET Order By ID", "request": { "method": "GET", "url": "{{baseUrl}}/orders/1" } },
+        { "name": "GET Order Status History", "request": { "method": "GET", "url": "{{baseUrl}}/orders/1/history" } },
+        {
+          "name": "PATCH Update Order Status (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/orders/1/status",
+            "body": { "mode": "raw", "raw": "{\n  \"status_name\": \"confirmed\",\n  \"remarks\": \"Order verified and ready for packing\"\n}" }
+          }
+        },
+        {
+          "name": "POST Cancel Own Order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/orders/1/cancel",
+            "body": { "mode": "raw", "raw": "{\n  \"remarks\": \"Changed my mind\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "POST Record Order Payment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/orders/1/payment",
+            "body": { "mode": "raw", "raw": "{\n  \"payment_method\": \"gcash\",\n  \"payment_reference\": \"GCASH-20261201-987654\"\n}" }
+          }
+        },
+        { "name": "GET Order Payment", "request": { "method": "GET", "url": "{{baseUrl}}/orders/1/payment" } },
+        {
+          "name": "PATCH Update Payment Status (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/payments/1/status",
+            "body": { "mode": "raw", "raw": "{\n  \"status_name\": \"paid\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inventory",
+      "item": [
+        { "name": "GET Stock Movements (Admin)", "request": { "method": "GET", "url": "{{baseUrl}}/inventory/movements" } },
+        {
+          "name": "POST Record Stock Movement (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/inventory/movements",
+            "body": { "mode": "raw", "raw": "{\n  \"product_id\": 1,\n  \"movement_type\": \"stock_in\",\n  \"quantity_change\": 50,\n  \"notes\": \"Supplier delivery batch #2\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        { "name": "GET Admin Dashboard (Admin)", "request": { "method": "GET", "url": "{{baseUrl}}/admin/dashboard" } }
+      ]
+    }
+  ]
+}
